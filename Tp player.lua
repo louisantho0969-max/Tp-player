@@ -1,6 +1,5 @@
 -- =============================================
--- PANEL TÉLÉPORTATION + ÉCRAN DE CHARGEMENT
--- Delta Executor
+-- PANEL TÉLÉPORTATION JOUEURS - Delta Executor
 -- =============================================
 
 local Players = game:GetService("Players")
@@ -10,70 +9,12 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 local selectedPlayer = nil
 
--- ==================== SCREEN GUI ====================
+-- Création du ScreenGui
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "TpPanelDelta"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
--- ==================== ÉCRAN DE CHARGEMENT ====================
-local LoadingFrame = Instance.new("Frame")
-LoadingFrame.Size = UDim2.new(0, 400, 0, 250)
-LoadingFrame.Position = UDim2.new(0.5, -200, 0.5, -125)
-LoadingFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-LoadingFrame.BorderSizePixel = 0
-LoadingFrame.Parent = ScreenGui
-
-local LoadingTitle = Instance.new("TextLabel")
-LoadingTitle.Size = UDim2.new(1, 0, 0, 60)
-LoadingTitle.BackgroundTransparency = 1
-LoadingTitle.Text = "Chargement du Panel"
-LoadingTitle.TextColor3 = Color3.fromRGB(0, 255, 136)
-LoadingTitle.TextScaled = true
-LoadingTitle.Font = Enum.Font.GothamBold
-LoadingTitle.Parent = LoadingFrame
-
-local LoadingText = Instance.new("TextLabel")
-LoadingText.Size = UDim2.new(1, 0, 0, 80)
-LoadingText.Position = UDim2.new(0, 0, 0, 70)
-LoadingText.BackgroundTransparency = 1
-LoadingText.Text = "Merci d’avoir choisi mon script"
-LoadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
-LoadingText.TextScaled = true
-LoadingText.Font = Enum.Font.Gotham
-LoadingText.Parent = LoadingFrame
-
-local LoadingBarBG = Instance.new("Frame")
-LoadingBarBG.Size = UDim2.new(0.8, 0, 0, 20)
-LoadingBarBG.Position = UDim2.new(0.1, 0, 0.75, 0)
-LoadingBarBG.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-LoadingBarBG.Parent = LoadingFrame
-
-local LoadingBar = Instance.new("Frame")
-LoadingBar.Size = UDim2.new(0, 0, 1, 0)
-LoadingBar.BackgroundColor3 = Color3.fromRGB(0, 255, 136)
-LoadingBar.Parent = LoadingBarBG
-
--- Animation de chargement
-spawn(function()
-    TweenService:Create(LoadingBar, TweenInfo.new(1.8, Enum.EasingStyle.Linear), {Size = UDim2.new(1, 0, 1, 0)}):Play()
-    wait(2)
-    
-    -- Transition vers le panel principal
-    TweenService:Create(LoadingFrame, TweenInfo.new(0.6, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
-    for _, obj in pairs(LoadingFrame:GetChildren()) do
-        if obj:IsA("TextLabel") then
-            TweenService:Create(obj, TweenInfo.new(0.6), {TextTransparency = 1}):Play()
-        end
-    end
-    wait(0.7)
-    LoadingFrame:Destroy()
-    
-    -- Affichage du panel principal
-    MainFrame.Visible = true
-end)
-
--- ==================== PANEL PRINCIPAL ====================
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 420, 0, 500)
 MainFrame.Position = UDim2.new(0.5, -210, 0.5, -250)
@@ -81,7 +22,6 @@ MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
-MainFrame.Visible = false
 MainFrame.Parent = ScreenGui
 
 local Title = Instance.new("TextLabel")
@@ -135,7 +75,7 @@ CloseBtn.TextColor3 = Color3.new(1,1,1)
 CloseBtn.TextScaled = true
 CloseBtn.Parent = MainFrame
 
--- Mise à jour liste joueurs
+-- Fonction pour mettre à jour la liste
 local function UpdatePlayerList()
     for _, child in pairs(Scrolling:GetChildren()) do
         if child:IsA("TextButton") then child:Destroy() end
@@ -153,6 +93,7 @@ local function UpdatePlayerList()
             PlayerBtn.Parent = Scrolling
             
             PlayerBtn.MouseButton1Click:Connect(function()
+                -- Désélectionner tous
                 for _, b in pairs(Scrolling:GetChildren()) do
                     if b:IsA("TextButton") then
                         b.BackgroundColor3 = Color3.fromRGB(50,50,50)
@@ -166,11 +107,12 @@ local function UpdatePlayerList()
     Scrolling.CanvasSize = UDim2.new(0,0,0, UIListLayout.AbsoluteContentSize.Y)
 end
 
+-- Mise à jour automatique
 Players.PlayerAdded:Connect(UpdatePlayerList)
 Players.PlayerRemoving:Connect(UpdatePlayerList)
 UpdatePlayerList()
 
--- Actions boutons
+-- Boutons actions
 BtnTpTo.MouseButton1Click:Connect(function()
     if selectedPlayer and selectedPlayer.Character and selectedPlayer.Character:FindFirstChild("HumanoidRootPart") then
         local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -193,4 +135,4 @@ CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
-print("Panel TP avec chargement chargé !")
+print("Panel TP chargé ! Clique sur un joueur puis sur les boutons.")
